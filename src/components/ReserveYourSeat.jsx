@@ -28,6 +28,7 @@ async function postJson(url, body) {
 export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
   const [name, setName] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [slot, setSlot] = useState('');
   const [tickets, setTickets] = useState(1);
   const [error, setError] = useState('');
   const [step, setStep] = useState('form'); // 'form' | 'review' | 'paid'
@@ -48,6 +49,9 @@ export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
   }, []);
 
   const activeChoice = BOOKING_CHOICES.find((c) => c.value === selectedChoice) || null;
+  const activeSlot = activeChoice?.slots.includes(slot) ? slot : '';
+  // Ticket cards elsewhere on the page can change the choice mid-review, leaving no valid slot.
+  if (step === 'review' && !activeSlot) setStep('form');
   const totalAmount = (activeChoice ? activeChoice.price : 999) * tickets;
 
   const handleSubmit = (e) => {
@@ -65,13 +69,17 @@ export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
       setError('Please choose your workshop.');
       return;
     }
+    if (!activeSlot) {
+      setError('Please choose your time slot.');
+      return;
+    }
     setError('');
     setStep('review');
   };
 
   const whatsappUrl = (paymentId) =>
     `https://wa.me/918778345901?text=${encodeURIComponent(
-      `Hi Vivium, I'd like to book for 26 December.\nName: ${name}\nWhatsApp: ${whatsapp}\nTicket: ${activeChoice.label} × ${tickets}\nTotal: ₹${totalAmount.toLocaleString('en-IN')}${paymentId ? `\nPayment ID: ${paymentId}` : ''}`
+      `Hi Vivium, I'd like to book for 26 December.\nName: ${name}\nWhatsApp: ${whatsapp}\nTicket: ${activeChoice.label} × ${tickets}\nTime: ${activeSlot}\nTotal: ₹${totalAmount.toLocaleString('en-IN')}${paymentId ? `\nPayment ID: ${paymentId}` : ''}`
     )}`;
 
   const handlePay = async () => {
@@ -79,7 +87,7 @@ export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
     setPaying(true);
     try {
       const [order] = await Promise.all([
-        postJson('/api/create-order', { name, whatsapp, choice: selectedChoice, tickets }),
+        postJson('/api/create-order', { name, whatsapp, choice: selectedChoice, slot: activeSlot, tickets }),
         loadRazorpay(),
       ]);
       new window.Razorpay({
@@ -269,6 +277,32 @@ export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
                     </div>
                   </div>
 
+                  {activeChoice && (
+                    <fieldset>
+                      <legend className="text-sm lg:text-base font-medium text-[#4a4a4a]">Time slot</legend>
+                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                        {activeChoice.slots.map((option) => (
+                          <label
+                            key={option}
+                            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl bg-[#e9e2d4] px-5 py-3 text-[15px] has-checked:bg-[#dcd3c1] has-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-[#43644a]"
+                          >
+                            <input
+                              type="radio"
+                              name="slot"
+                              checked={activeSlot === option}
+                              onChange={() => {
+                                setSlot(option);
+                                setError('');
+                              }}
+                              className="size-4 shrink-0 accent-[#43644a] outline-none"
+                            />
+                            {option}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  )}
+
                   {/* Number of tickets unified pill stepper */}
                   <div>
                     <span className="block text-sm lg:text-base font-medium text-[#4a4a4a]">
@@ -339,6 +373,7 @@ export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
                       <p className="mt-0.5 text-[15px] font-semibold text-[#1a1a1a]">
                         {activeChoice.label} × {tickets}
                       </p>
+                      <p className="text-[13.5px] text-[#1a1a1a]">{activeSlot}</p>
                       <p className="text-[12.5px] text-[#555]">
                         {name} · WhatsApp: {whatsapp}
                       </p>

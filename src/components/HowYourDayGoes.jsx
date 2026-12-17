@@ -75,7 +75,7 @@ export function HowYourDayGoes({ onSelectSession }) {
         </div>
 
         <p className="mt-11 lg:mt-16 text-center text-[18px] sm:text-[21px] lg:text-[28px] font-medium text-[#2b2e2d]">
-          1 to 2 PM: tea, a snack and time to wander the streets nearby
+          12 to 3 PM: tea, a snack and time to wander the streets nearby
         </p>
       </div>
     </section>

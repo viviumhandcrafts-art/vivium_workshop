@@ -10,6 +10,7 @@ import { ReserveYourSeat } from './components/ReserveYourSeat';
 import { FaqSection } from './components/FaqSection';
 import { BottomCtaBanner } from './components/BottomCtaBanner';
 import { Footer } from './components/Footer';
+import { WhatsAppFloater } from './components/WhatsAppFloater';
 
 export default function App() {
   const [selectedChoice, setSelectedChoice] = useState('');
@@ -40,6 +41,7 @@ export default function App() {
         <BottomCtaBanner />
       </main>
       <Footer />
+      <WhatsAppFloater />
     </div>
   );
 }

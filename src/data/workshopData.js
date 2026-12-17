@@ -9,17 +9,17 @@ export const NAV_LINKS = [
 export const HERO_PILLS = [
   { label: '26 December', colors: 'bg-[#4c9b9a] text-[#1a1a1a]' },
   { label: 'Pondicherry', colors: 'bg-[#e7be61] text-[#1a1a1a]' },
-  { label: '10 AM - 1 PM and 2 - 5 PM', colors: 'bg-[#c65b83] text-[#1a1a1a]' },
+  { label: '10 AM - 12 PM and 3 - 5 PM', colors: 'bg-[#c65b83] text-[#1a1a1a]' },
   { label: 'No experience needed', colors: 'bg-[#914032] text-white' },
 ];
 
 export const SESSIONS = [
   {
-    id: 'morning',
+    id: 'art',
     choiceValue: 'one-art',
     image: '/images/morning-art.jpg',
     imageAlt: 'Watercolour painting of Pondicherry yellow streets',
-    timeLabel: '10 AM to 1 PM · Morning session',
+    timeLabel: '10 AM to 12 PM or 3 PM to 5 PM',
     title: 'Art: watercolour or portrait',
     description:
       'Choose your subject: a Pondicherry scene in watercolour, or a portrait of your travel partner. A guide walks you through every step.',
@@ -34,11 +34,11 @@ export const SESSIONS = [
     eyebrowColor: 'text-[#914032]',
   },
   {
-    id: 'afternoon',
+    id: 'craft',
     choiceValue: 'one-craft',
     image: '/images/afternoon-craft.jpg',
     imageAlt: 'Handcrafted beaded pendant necklace on a rustic wooden surface',
-    timeLabel: '2 PM to 5 PM · Afternoon session',
+    timeLabel: '10 AM to 12 PM or 3 PM to 5 PM',
     title: 'Craft: pendant and keychains',
     description:
       'Pick your beads, charms and colours, then design a pendant for yourself and keychains to gift.',
@@ -124,7 +124,7 @@ export const PRICING_TIERS = [
     title: 'One Workshop',
     price: 999,
     priceDisplay: '₹999',
-    description: 'Art in the morning or craft in the afternoon. Materials included.',
+    description: 'Art or craft, in the morning or afternoon. Materials included.',
     ctaLabel: 'Book one',
     featured: false,
     choiceValue: 'one-art',
@@ -175,14 +175,21 @@ export const PRICING_TIERS = [
   },
 ];
 
+// Times also appear in HERO_PILLS, SESSIONS, the FAQ, HowYourDayGoes.jsx and about.html: change them together.
+const WORKSHOP_SLOTS = ['10 AM to 12 PM', '3 PM to 5 PM'];
+const FULL_DAY_SLOTS = [
+  'Art 10 AM to 12 PM, Craft 3 PM to 5 PM',
+  'Craft 10 AM to 12 PM, Art 3 PM to 5 PM',
+];
+
 export const BOOKING_CHOICES = [
-  { value: 'one-art', label: 'One workshop: Art (₹999)', price: 999 },
-  { value: 'one-craft', label: 'One workshop: Craft (₹999)', price: 999 },
-  { value: 'full-day', label: 'The Full Day (₹1,799)', price: 1799 },
-  { value: 'full-pair', label: 'The Full Day Pair Ticket (₹3,299)', price: 3299 },
-  { value: 'pair-art', label: 'Pair Ticket: Art (₹1,799)', price: 1799 },
-  { value: 'pair-craft', label: 'Pair Ticket: Craft (₹1,799)', price: 1799 },
-  { value: 'early-bird', label: 'Early Bird ₹1,499', price: 1499 },
+  { value: 'one-art', label: 'One workshop: Art (₹999)', price: 999, slots: WORKSHOP_SLOTS },
+  { value: 'one-craft', label: 'One workshop: Craft (₹999)', price: 999, slots: WORKSHOP_SLOTS },
+  { value: 'full-day', label: 'The Full Day (₹1,799)', price: 1799, slots: FULL_DAY_SLOTS },
+  { value: 'full-pair', label: 'The Full Day Pair Ticket (₹3,299)', price: 3299, slots: FULL_DAY_SLOTS },
+  { value: 'pair-art', label: 'Pair Ticket: Art (₹1,799)', price: 1799, slots: WORKSHOP_SLOTS },
+  { value: 'pair-craft', label: 'Pair Ticket: Craft (₹1,799)', price: 1799, slots: WORKSHOP_SLOTS },
+  { value: 'early-bird', label: 'Early Bird ₹1,499', price: 1499, slots: FULL_DAY_SLOTS },
 ];
 
 export const FAQ_ITEMS = [
@@ -196,7 +203,7 @@ export const FAQ_ITEMS = [
   {
     question: 'Can I do just one workshop?',
     answer:
-      'Yes! You can book either the Morning Art session (10 AM – 1 PM) or the Afternoon Craft session (2 PM – 5 PM) individually for ₹999, or join us for the full day.',
+      'Yes! You can book either Art or Craft for ₹999. Both run twice, 10 AM – 12 PM and 3 PM – 5 PM, so pick the slot that suits you, or join us for the full day and do both.',
     bg: 'bg-[#cbd4c9]/75',
     border: 'border-2 border-[#43644a]',
   },

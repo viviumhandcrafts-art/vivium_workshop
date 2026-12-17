@@ -29,8 +29,8 @@ export function HeroSection() {
           </h1>
 
           <p className="mt-5 sm:mt-6 max-w-[1027px] text-base sm:text-[20px] lg:text-2xl leading-[1.35] text-[#43644a] font-normal">
-            One day in Pondicherry, two workshops. Paint the town in the morning, <br className="hidden xl:block" /> craft your own
-            pendant in the afternoon, and carry home something nobody else has.
+            One day in Pondicherry, two workshops. Paint the town, craft your own pendant, <br className="hidden xl:block" /> and
+            carry home something nobody else has.
           </p>
 
           {/* 4 Solid Color Info Pills */}
