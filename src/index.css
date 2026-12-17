@@ -28,13 +28,7 @@
 
   @media (min-width: 1024px) {
     html {
-      scroll-padding-top: 144px;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    html {
-      scroll-padding-top: 207px;
+      scroll-padding-top: 92px;
     }
   }
 }
@@ -119,4 +113,18 @@
     scale: 1;
     transition: none;
   }
+}
+
+.policy {
+  max-width: 760px;
+  padding-block: 48px 72px;
+  line-height: 1.65;
+
+  h1 { font-family: var(--font-serif); font-size: 48px; line-height: 1.1; color: var(--color-vivium-green); }
+  h2 { margin-top: 32px; font-size: 20px; font-weight: 600; }
+  p, ul, table { margin-top: 12px; }
+  ul { list-style: disc; padding-left: 20px; }
+  a { color: var(--color-vivium-green); text-decoration: underline; }
+  table { width: 100%; }
+  th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid #e3e3e6; text-align: left; vertical-align: top; }
 }

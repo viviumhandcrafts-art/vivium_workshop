@@ -1,15 +1,38 @@
 import { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Minus, Plus, CheckCircle2, ArrowLeft, Copy, Check } from 'lucide-react';
+import { ChevronDown, Minus, Plus, ArrowLeft } from 'lucide-react';
 import { BOOKING_CHOICES } from '../data/workshopData';
+
+const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID;
+
+function loadRazorpay() {
+  if (window.Razorpay) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = resolve;
+    script.onerror = reject;
+    document.body.append(script);
+  });
+}
+
+async function postJson(url, body) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+  return response.json();
+}
 
 export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
   const [name, setName] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [tickets, setTickets] = useState(1);
   const [error, setError] = useState('');
-  const [step, setStep] = useState('form'); // 'form' | 'payment' | 'confirmed'
-  const [copied, setCopied] = useState(false);
-  const [copyError, setCopyError] = useState(false);
+  const [step, setStep] = useState('form'); // 'form' | 'review' | 'paid'
+  const [paying, setPaying] = useState(false);
+  const [payment, setPayment] = useState(null); // { id, verified, whatsappUrl }
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const choiceButton = useRef(null);
@@ -34,7 +57,7 @@ export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
       return;
     }
     const digits = whatsapp.replace(/\D/g, '');
-    if (digits.length < 10) {
+    if (digits.length < 10 || digits.length > 15) {
       setError('Please enter a valid 10-digit WhatsApp number.');
       return;
     }
@@ -43,18 +66,52 @@ export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
       return;
     }
     setError('');
-    setStep('payment');
+    setStep('review');
   };
 
-  const handleCopyUpi = async () => {
+  const whatsappUrl = (paymentId) =>
+    `https://wa.me/918778345901?text=${encodeURIComponent(
+      `Hi Vivium, I'd like to book for 26 December.\nName: ${name}\nWhatsApp: ${whatsapp}\nTicket: ${activeChoice.label} × ${tickets}\nTotal: ₹${totalAmount.toLocaleString('en-IN')}${paymentId ? `\nPayment ID: ${paymentId}` : ''}`
+    )}`;
+
+  const handlePay = async () => {
+    setError('');
+    setPaying(true);
     try {
-      await navigator.clipboard.writeText('vivium.workshops@upi');
-      setCopyError(false);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      const [order] = await Promise.all([
+        postJson('/api/create-order', { name, whatsapp, choice: selectedChoice, tickets }),
+        loadRazorpay(),
+      ]);
+      new window.Razorpay({
+        key: RAZORPAY_KEY_ID,
+        order_id: order.id,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Vivium',
+        description: `${activeChoice.label} × ${tickets}`,
+        prefill: { name, contact: whatsapp },
+        notes: order.notes,
+        theme: { color: '#43644a' },
+        modal: { ondismiss: () => setPaying(false) },
+        handler: async (result) => {
+          // The customer may already be charged here, so a failed check must never invite a second payment.
+          const verified = await postJson('/api/verify-payment', {
+            orderId: order.id,
+            paymentId: result.razorpay_payment_id,
+            signature: result.razorpay_signature,
+          }).then(() => true, () => false);
+          setPayment({
+            id: result.razorpay_payment_id,
+            verified,
+            whatsappUrl: whatsappUrl(result.razorpay_payment_id),
+          });
+          setPaying(false);
+          setStep('paid');
+        },
+      }).open();
     } catch {
-      setCopied(false);
-      setCopyError(true);
+      setPaying(false);
+      setError('We couldn’t start the payment. Please try again, or message us on WhatsApp.');
     }
   };
 
@@ -83,7 +140,9 @@ export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
               Reserve your seat
             </h2>
             <p className="mt-4 max-w-[480px] text-[15.5px] leading-[1.65] text-[#d6dce5]">
-              Fill in your details, pay by UPI right here, and we’ll confirm your seat on WhatsApp.
+              {RAZORPAY_KEY_ID
+                ? 'Fill in your details, pay online, and we’ll confirm your seat on WhatsApp.'
+                : 'Fill in your details, send them to us on WhatsApp, and we’ll confirm your seat there.'}
             </p>
 
             <div className="mt-8 lg:mt-11 space-y-1.5 text-[15px] lg:text-base text-[#e9e2d4]">
@@ -116,6 +175,7 @@ export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
                     <input
                       id="reserve-name"
                       type="text"
+                      maxLength={100}
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -249,20 +309,24 @@ export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
                       type="submit"
                       className="w-full rounded-full bg-[#c65b83] py-4 lg:min-h-[60px] text-base lg:text-lg font-medium text-[#1a1a1a] shadow-sm hover:bg-[#b24b72] hover:text-white active:scale-[0.995] transition cursor-pointer"
                     >
-                      Continue to payment
+                      Review my booking
                     </button>
                     <p className="mt-3 text-center text-[12px] text-[#6e685f]">
-                      Next you’ll see your total and a UPI QR code.
+                      Next you’ll see your total.
                     </p>
                   </div>
                 </form>
               )}
 
-              {step === 'payment' && activeChoice && (
+              {step === 'review' && activeChoice && (
                 <div className="space-y-6">
                   <button
                     type="button"
-                    onClick={() => setStep('form')}
+                    disabled={paying}
+                    onClick={() => {
+                      setError('');
+                      setStep('form');
+                    }}
                     className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#555] hover:text-[#1a1a1a] cursor-pointer"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
@@ -287,80 +351,66 @@ export function ReserveYourSeat({ selectedChoice, onChoiceChange }) {
                     </div>
                   </div>
 
-                  {/* UPI QR Box */}
-                  <div className="flex flex-col items-center rounded-2xl border border-[#1a1a1a]/12 bg-white p-6 text-center">
-                    <div className="grid h-40 w-40 grid-cols-7 grid-rows-7 gap-1 rounded-xl border-2 border-[#1a1a1a] p-2.5">
-                      {[
-                        1,1,1,0,1,1,1,
-                        1,0,1,1,1,0,1,
-                        1,1,1,0,1,1,1,
-                        0,1,0,1,0,1,0,
-                        1,1,1,1,0,1,1,
-                        1,0,1,0,1,0,1,
-                        1,1,1,0,1,1,0,
-                      ].map((filled, idx) => (
-                        <span
-                          key={idx}
-                          className={`rounded-[2px] ${filled ? 'bg-[#1a1a1a]' : 'bg-transparent'}`}
-                        />
-                      ))}
-                    </div>
-                    <p className="mt-3 text-[13px] text-[#555]">
-                      Scan with GPay, PhonePe, Paytm or any UPI app
+                  {error && (
+                    <p role="alert" className="rounded-xl bg-[#c65b83]/10 px-4 py-2.5 text-[13px] font-medium text-[#9e335c]">
+                      {error}
                     </p>
+                  )}
+
+                  {RAZORPAY_KEY_ID && (
                     <button
                       type="button"
-                      onClick={handleCopyUpi}
-                      className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#fbf1d5] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#1a1a1a] hover:bg-[#f4d98d] transition-colors cursor-pointer"
+                      onClick={handlePay}
+                      disabled={paying}
+                      className="w-full rounded-full bg-[#43644a] py-3.5 text-[15px] font-semibold text-white hover:bg-[#35513b] transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60"
                     >
-                      <span>vivium.workshops@upi</span>
-                      {copied ? (
-                        <Check className="h-3.5 w-3.5 text-[#43644a]" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5 opacity-70" />
-                      )}
+                      {paying ? 'Opening payment…' : `Pay ₹${totalAmount.toLocaleString('en-IN')}`}
                     </button>
-                    <span role="status" className={copyError ? 'mt-2 text-sm text-[#914032]' : 'sr-only'}>
-                      {copyError ? 'Copy is unavailable. You can select and copy the UPI ID.' : copied ? 'UPI ID copied.' : ''}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setStep('confirmed')}
-                    className="w-full rounded-full bg-[#43644a] py-3.5 text-[15px] font-semibold text-white hover:bg-[#35513b] transition-colors cursor-pointer"
-                  >
-                    I’ve completed UPI payment
-                  </button>
+                  )}
+                  {(!RAZORPAY_KEY_ID || error) && (
+                    <a
+                      href={whatsappUrl()}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex w-full items-center justify-center rounded-full bg-[#43644a] py-3.5 text-[15px] font-semibold text-white hover:bg-[#35513b] transition-colors"
+                    >
+                      Send booking on WhatsApp
+                    </a>
+                  )}
+                  <p className="text-center text-[12px] text-[#6e685f]">
+                    Your seat is booked only once we confirm it on WhatsApp. See our{' '}
+                    <a href="/terms.html" className="underline">terms</a> and{' '}
+                    <a href="/refunds.html" className="underline">refund policy</a>.
+                  </p>
                 </div>
               )}
 
-              {step === 'confirmed' && (
-                <div className="py-6 text-center space-y-4">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#43644a]/15 text-[#43644a]">
-                    <CheckCircle2 className="h-8 w-8" />
-                  </div>
-                  <h3 className="font-serif text-[34px] leading-tight text-[#1a1a1a]">
-                    Seat request received!
+              {step === 'paid' && (
+                <div role="status" className="space-y-5 py-6 text-center">
+                  <h3 className="font-serif text-[34px] leading-tight">
+                    {payment.verified ? 'Payment received' : 'We’re checking your payment'}
                   </h3>
-                  <p className="mx-auto max-w-[400px] wrap-anywhere text-[14.5px] leading-relaxed text-[#4a4a4a]">
-                    Thank you, <span className="font-semibold text-[#1a1a1a]">{name}</span>. Once
-                    we verify your UPI payment of{' '}
-                    <span className="font-semibold text-[#1a1a1a]">
-                      ₹{totalAmount.toLocaleString('en-IN')}
-                    </span>
-                    , we’ll send your Pondicherry workshop confirmation and studio location pin to{' '}
-                    <span className="font-semibold text-[#1a1a1a]">{whatsapp}</span> on WhatsApp.
+                  <p className="mx-auto max-w-[420px] wrap-anywhere text-[14.5px] leading-relaxed text-[#4a4a4a]">
+                    {payment.verified
+                      ? `Thank you, ${name}. We’ll confirm your seat and send the venue pin to ${whatsapp} on WhatsApp.`
+                      : 'Please don’t pay again. Send us your booking on WhatsApp and we’ll check it.'}
                   </p>
+                  <p className="text-[13px] text-[#555]">Payment ID: {payment.id}</p>
+                  <a
+                    href={payment.whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex w-full items-center justify-center rounded-full bg-[#43644a] py-3.5 text-[15px] font-semibold text-white hover:bg-[#35513b] transition-colors"
+                  >
+                    Message us on WhatsApp
+                  </a>
                   <button
                     type="button"
                     onClick={() => {
-                      setStep('form');
-                      setName('');
-                      setWhatsapp('');
                       setTickets(1);
+                      setStep('form');
                     }}
-                    className="mt-2 inline-flex items-center justify-center rounded-full border border-[#1a1a1a]/20 px-6 py-2.5 text-[13.5px] font-semibold text-[#1a1a1a] hover:bg-black/5 transition-colors cursor-pointer"
+                    className="min-h-11 text-[13.5px] font-medium underline cursor-pointer"
                   >
                     Book another seat
                   </button>
