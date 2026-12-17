@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Work Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-vivium-green: #43644a;
+  --color-vivium-charcoal: #343c3b;
+  --color-vivium-terracotta: #914032;
+  --color-vivium-gold: #e7be61;
+  --color-vivium-butter: #f4d98d;
+  --color-vivium-cream: #fbf8f0;
+  --color-vivium-parchment: #f6ede0;
+  --color-vivium-cream-warm: #fbf1d5;
+  --color-vivium-sand: #e9e2d4;
+  --color-vivium-rose: #c65b83;
+  --color-vivium-teal: #4c9b9a;
+  --color-vivium-coral: #d98c73;
+  --color-vivium-mint: #c2dfda;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+    font-family: var(--font-sans);
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 144px;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    html {
+      scroll-padding-top: 207px;
+    }
+  }
+}
+
+.workshop-container {
+  width: min(calc(100% - 48px), 1312px);
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .workshop-container {
+    width: min(calc(100% - 80px), 1312px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .workshop-container {
+    width: min(86.8%, 1312px);
+  }
+
+  .workshop-container--wide {
+    width: min(88.3%, 1336px);
+  }
+}
+
+.hero-art {
+  width: min(100%, 1920px);
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
+@media (min-width: 1921px) {
+  .hero-art {
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  }
+}
+
+.banner-ornament-start {
+  left: max(-2rem, calc((100% - 1920px) / 2));
+}
+
+.banner-ornament-end {
+  right: max(-2rem, calc((100% - 1920px) / 2));
+}
+
+@media (min-width: 1921px) {
+  .banner-ornament-start,
+  .banner-ornament-end {
+    mask-image: linear-gradient(to right, transparent, black 22%, black 78%, transparent);
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee {
+    animation: none;
+  }
+
+  main :is(img, a, button) {
+    scale: 1;
+    transition: none;
+  }
+}
