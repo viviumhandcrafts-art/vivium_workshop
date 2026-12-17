@@ -1,11 +1,9 @@
 export const NAV_LINKS = [
-  { label: 'Shop categories', hasDropdown: true },
-  { label: 'New releases' },
-  { label: 'Workshops', active: true },
-  { label: 'Custom orders' },
-  { label: 'Our Craft' },
-  { label: 'Meet the artisans' },
-  { label: 'Contact & Support' },
+  { label: 'Workshops', href: '#how-your-day-goes' },
+  { label: 'Tickets', href: '#choose-your-day' },
+  { label: 'FAQ', href: '#faq' },
+  { label: 'Contact', href: '/contact.html' },
+  { label: 'Reserve', href: '#reserve' },
 ];
 
 export const HERO_PILLS = [
@@ -118,6 +116,7 @@ export const AUDIENCE_CARDS = [
   },
 ];
 
+// Prices also appear in BOOKING_CHOICES below, the FAQ and pricing.html: change them together.
 export const PRICING_TIERS = [
   {
     id: 'one-workshop',
@@ -224,21 +223,11 @@ export const FAQ_ITEMS = [
   },
 ];
 
-export const FOOTER_COLUMNS = [
-  {
-    heading: 'Company',
-    links: ['About', 'Features', 'Works', 'Career'],
-  },
-  {
-    heading: 'HELP',
-    links: ['Customer Support', 'Delivery Details', 'Terms & Conditions', 'Privacy Policy'],
-  },
-  {
-    heading: 'FAQ',
-    links: ['Account', 'Manage Deliveries', 'Orders', 'Payment'],
-  },
-  {
-    heading: 'RESOURCES',
-    links: ['Free eBook', 'Development Tutorial', 'How to - Blog', 'Youtube Playlist'],
-  },
+export const FOOTER_LINKS = [
+  { label: 'About us', href: '/about.html' },
+  { label: 'Contact us', href: '/contact.html' },
+  { label: 'Pricing', href: '/pricing.html' },
+  { label: 'Terms & Conditions', href: '/terms.html' },
+  { label: 'Privacy Policy', href: '/privacy.html' },
+  { label: 'Cancellation & Refunds', href: '/refunds.html' },
 ];
