@@ -11,7 +11,7 @@ export async function POST(request) {
     !name || name.length > 100 ||
     whatsapp.length < 10 || whatsapp.length > 15 ||
     !Number.isInteger(tickets) || tickets < 1 || tickets > 10 ||
-    !choice
+    !choice?.slots.includes(body.slot)
   ) {
     return Response.json({ error: 'Please check your booking details.' }, { status: 400 });
   }
@@ -28,7 +28,7 @@ export async function POST(request) {
         amount: choice.price * tickets * 100, // paise
         currency: 'INR',
         // The Razorpay Dashboard is the only booking record, so the details go in the notes.
-        notes: { name, whatsapp, ticket: choice.label, quantity: String(tickets) },
+        notes: { name, whatsapp, ticket: choice.label, slot: body.slot, quantity: String(tickets) },
       }),
       signal: AbortSignal.timeout(8000),
     });

@@ -3,7 +3,7 @@ import { FOOTER_LINKS } from '../data/workshopData';
 
 export function Footer() {
   return (
-    <footer className="bg-white text-[#1a1a1a] py-10 lg:py-12 border-t border-black/6">
+    <footer className="bg-white text-[#1a1a1a] pt-10 pb-24 lg:py-12 border-t border-black/6">
       <div className="workshop-container">
         <div className="flex flex-col gap-8 pb-8 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-4">

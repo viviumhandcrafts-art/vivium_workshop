@@ -10,20 +10,22 @@ process.env.VITE_RAZORPAY_KEY_ID = 'rzp_test_example';
 process.env.RAZORPAY_KEY_SECRET = 'example-secret';
 
 const post = (body) => new Request('http://localhost/', { method: 'POST', body: JSON.stringify(body) });
-const booking = { name: 'Asha', whatsapp: '98765 43210', choice: 'full-day', tickets: 2 };
+const booking = { name: 'Asha', whatsapp: '98765 43210', choice: 'full-day', slot: 'Art 10 AM to 12 PM, Craft 3 PM to 5 PM', tickets: 2 };
 
 test('order amount comes from the server price list, in paise', async (t) => {
   const fetchMock = t.mock.method(globalThis, 'fetch', async (_url, init) =>
     Response.json({ id: 'order_1', ...JSON.parse(init.body) }));
   const response = await createOrder(post({ ...booking, amount: 1, price: 1 }));
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).amount, 359800);
+  const order = await response.json();
+  assert.equal(order.amount, 359800);
+  assert.equal(order.notes.slot, booking.slot);
   assert.equal(fetchMock.mock.callCount(), 1);
 });
 
 test('invalid bookings never reach Razorpay', async (t) => {
   const fetchMock = t.mock.method(globalThis, 'fetch', async () => Response.json({}));
-  for (const bad of [{ tickets: 0 }, { tickets: 1.5 }, { tickets: 11 }, { tickets: '2' }, { choice: 'x' }, { name: ' ' }, { whatsapp: '123' }]) {
+  for (const bad of [{ tickets: 0 }, { tickets: 1.5 }, { tickets: 11 }, { tickets: '2' }, { choice: 'x' }, { slot: undefined }, { slot: '10 AM to 12 PM' }, { name: ' ' }, { whatsapp: '123' }]) {
     assert.equal((await createOrder(post({ ...booking, ...bad }))).status, 400);
   }
   assert.equal((await createOrder(post(null))).status, 400);
