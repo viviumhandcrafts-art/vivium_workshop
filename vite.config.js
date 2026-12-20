@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import metaPixel from './meta-pixel.js';
 
 const pages = ['index', 'about', 'contact', 'pricing', 'terms', 'privacy', 'refunds'];
 
@@ -27,6 +28,6 @@ const devApi = {
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), devApi],
+  plugins: [react(), tailwindcss(), devApi, metaPixel],
   build: { rollupOptions: { input: pages.map((page) => `${page}.html`) } },
 });
